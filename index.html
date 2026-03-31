@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#1E1B4B">
+  <title>Çarpmatik ⭐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --primary: #5B21B6;
+      --primary-l: #7C3AED;
+      --primary-ll: #A78BFA;
+      --accent: #F59E0B;
+      --accent-l: #FCD34D;
+      --ok: #059669;
+      --ok-l: #34D399;
+      --err: #DC2626;
+      --err-l: #F87171;
+      --bg: #1E1B4B;
+      --border: rgba(255,255,255,0.12);
+      --shadow: 0 8px 32px rgba(0,0,0,0.35);
+      --r: 20px;
+      --r-sm: 12px;
+    }
+
+    html { height: 100%; }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: linear-gradient(150deg, #0F0C29 0%, #302B63 55%, #1E0A3C 100%);
+      min-height: 100dvh;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    /* ── STARS ── */
+    #stars-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+    .star {
+      position: absolute; background: #fff; border-radius: 50%;
+      animation: twinkle var(--d,3s) ease-in-out infinite var(--delay,0s);
+      opacity: .5;
+    }
+    @keyframes twinkle {
+      0%,100% { opacity:.15; transform:scale(1); }
+      50%      { opacity:.9;  transform:scale(1.4); }
+    }
+
+    /* ── SCREENS ── */
+    .screen { display:none; min-height:100dvh; flex-direction:column; position:relative; z-index:1; }
+    .screen.active { display:flex; }
+
+    /* ── BOTTOM NAV ── */
+    #bot-nav {
+      position:fixed; bottom:0; left:0; right:0;
+      background:rgba(10,8,30,0.94); backdrop-filter:blur(20px);
+      border-top:1px solid var(--border);
+      display:none; z-index:200; flex-direction:row;
+      padding-bottom:env(safe-area-inset-bottom,0);
+    }
+    .nav-btn {
+      flex:1; padding:11px 6px; background:none; border:none; cursor:pointer;
+      display:flex; flex-direction:column; align-items:center; gap:2px;
+      color:rgba(255,255,255,.35); font-family:'Nunito',sans-serif;
+      transition:color .2s;
+    }
+    .nav-btn.active { color:var(--accent); }
+    .nav-btn .ni { font-size:22px; }
+    .nav-btn .nl { font-size:10px; font-weight:800; }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      padding:14px 24px; border-radius:50px; border:none; cursor:pointer;
+      font-family:'Nunito',sans-serif; font-size:16px; font-weight:800;
+      transition:all .18s cubic-bezier(.34,1.56,.64,1); user-select:none;
+    }
+    .btn:active { transform:scale(.94); }
+    .btn-primary { background:linear-gradient(135deg,#7C3AED,#5B21B6); color:#fff; box-shadow:0 4px 20px rgba(124,58,237,.45); }
+    .btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(124,58,237,.55); }
+    .btn-success  { background:linear-gradient(135deg,#10B981,#059669); color:#fff; box-shadow:0 4px 16px rgba(16,185,129,.4); }
+    .btn-accent   { background:linear-gradient(135deg,#F59E0B,#D97706); color:#fff; box-shadow:0 4px 16px rgba(245,158,11,.4); }
+    .btn-outline  { background:transparent; color:#fff; border:2px solid rgba(255,255,255,.3); }
+    .btn-danger   { background:linear-gradient(135deg,#EF4444,#DC2626); color:#fff; }
+    .btn-lg   { padding:17px 32px; font-size:18px; }
+    .btn-full { width:100%; }
+    .btn-sm   { padding:9px 18px; font-size:14px; }
+
+    /* ── INPUTS ── */
+    .form-input {
+      width:100%; padding:14px 18px;
+      border-radius:var(--r-sm); border:2px solid rgba(255,255,255,.2);
+      background:rgba(255,255,255,.1); color:#fff;
+      font-family:'Nunito',sans-serif; font-size:16px; font-weight:700;
+      outline:none; transition:border-color .2s;
+    }
+    .form-input::placeholder { color:rgba(255,255,255,.35); }
+    .form-input:focus { border-color:var(--accent); background:rgba(255,255,255,.15); }
+    .form-label { color:#fff; font-weight:800; font-size:14px; margin-bottom:6px; display:block; padding-left:2px; }
+
+    /* ── KEYFRAMES ── */
+    @keyframes bounce-in {
+      0% { transform:scale(.2); opacity:0; }
+      60% { transform:scale(1.08); }
+      80% { transform:scale(.95); }
+      100% { transform:scale(1); opacity:1; }
+    }
+    @keyframes shake {
+      0%,100% { transform:translateX(0); }
+      20%,60%  { transform:translateX(-9px); }
+      40%,80%  { transform:translateX(9px); }
+    }
+    @keyframes float-up {
+      0%   { transform:translateY(0) translateX(-50%); opacity:1; }
+      100% { transform:translateY(-60px) translateX(-50%); opacity:0; }
+    }
+    @keyframes slide-up {
+      from { transform:translateY(24px); opacity:0; }
+      to   { transform:translateY(0);    opacity:1; }
+    }
+    @keyframes fade-in {
+      from { opacity:0; }
+      to   { opacity:1; }
+    }
+    @keyframes logo-float {
+      0%,100% { transform:translateY(0)   rotate(-6deg); }
+      50%     { transform:translateY(-14px) rotate(6deg); }
+    }
+    @keyframes pulse-dot {
+      0%,100% { opacity:1; }
+      50%     { opacity:.4; }
+    }
+    @keyframes pop-star {
+      0%   { transform:scale(0) rotate(-20deg); opacity:0; }
+      60%  { transform:scale(1.25) rotate(8deg); }
+      100% { transform:scale(1) rotate(0); opacity:1; }
+    }
+
+    /* ══════════════════════════════════════
+       SCREEN: WELCOME
+    ══════════════════════════════════════ */
+    #screen-welcome {
+      align-items:center; justify-content:center;
+      padding:48px 28px; gap:28px; text-align:center;
+    }
+    .welcome-logo { font-size:90px; animation:logo-float 3s ease-in-out infinite; display:block; }
+    .welcome-title {
+      font-family:'Fredoka One',cursive; font-size:48px; line-height:1.05;
+      color:#fff; text-shadow:0 4px 24px rgba(0,0,0,.6);
+    }
+    .welcome-title em { color:var(--accent-l); font-style:normal; }
+    .welcome-sub { color:rgba(255,255,255,.6); font-size:16px; font-weight:600; margin-top:-14px; }
+    .welcome-ctas { display:flex; flex-direction:column; gap:12px; width:100%; max-width:320px; }
+
+    /* ══════════════════════════════════════
+       SCREEN: SETUP
+    ══════════════════════════════════════ */
+    #screen-setup { overflow-y:auto; padding-bottom:40px; }
+    .setup-hero { text-align:center; padding:28px 24px 16px; }
+    .setup-hero .si { font-size:48px; margin-bottom:8px; }
+    .setup-hero h2 { font-size:26px; font-weight:900; color:#fff; }
+    .setup-hero p  { color:rgba(255,255,255,.5); font-weight:600; margin-top:4px; }
+    .setup-body { padding:0 20px; display:flex; flex-direction:column; gap:20px; }
+
+    .grade-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .grade-btn {
+      padding:12px 4px; border-radius:var(--r-sm);
+      border:2px solid rgba(255,255,255,.2);
+      background:rgba(255,255,255,.08); color:#fff;
+      font-family:'Nunito',sans-serif; font-size:14px; font-weight:800;
+      cursor:pointer; transition:all .2s;
+    }
+    .grade-btn.sel { border-color:var(--accent); background:rgba(245,158,11,.2); color:var(--accent-l); }
+
+    .avatar-grid { display:grid; grid-template-columns:repeat(6,1fr); gap:9px; }
+    .av-btn {
+      aspect-ratio:1; border-radius:50%;
+      border:3px solid transparent;
+      background:rgba(255,255,255,.1);
+      font-size:26px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      transition:all .2s;
+    }
+    .av-btn:active { transform:scale(.88); }
+    .av-btn.sel { border-color:var(--accent); background:rgba(245,158,11,.2); transform:scale(1.12); }
+
+    /* Nickname preview */
+    .nick-preview {
+      background:rgba(255,255,255,.08);
+      border:2px solid rgba(255,255,255,.15);
+      border-radius:var(--r-sm); padding:14px 16px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+    }
+    .nick-preview-text { color:#fff; font-size:17px; font-weight:800; }
+    .nick-preview-sub  { color:rgba(255,255,255,.4); font-size:12px; font-weight:600; margin-top:2px; }
+    .nick-refresh { background:rgba(255,255,255,.12); border:none; border-radius:50%; width:36px; height:36px; font-size:18px; cursor:pointer; flex-shrink:0; transition:transform .3s; }
+    .nick-refresh:active { transform:rotate(180deg); }
+
+    .code-box { background:rgba(255,255,255,.06); border:1px dashed rgba(255,255,255,.2); border-radius:var(--r-sm); padding:16px; }
+    .code-box-label { color:rgba(255,255,255,.55); font-size:13px; font-weight:700; margin-bottom:8px; }
+
+    /* ══════════════════════════════════════
+       SCREEN: LOGIN
+    ══════════════════════════════════════ */
+    #screen-login {
+      align-items:center; justify-content:center;
+      padding:48px 28px; gap:24px; text-align:center;
+    }
+    .login-icon  { font-size:64px; }
+    .login-title { color:#fff; font-size:26px; font-weight:900; }
+    .login-sub   { color:rgba(255,255,255,.5); font-weight:600; margin-top:-14px; }
+    .login-form  { display:flex; flex-direction:column; gap:12px; width:100%; max-width:320px; }
+    .login-error { color:var(--err-l); font-size:14px; font-weight:700; display:none; }
+
+    /* ══════════════════════════════════════
+       MODAL: SAVE CODE
+    ══════════════════════════════════════ */
+    .modal-overlay {
+      position:fixed; inset:0; z-index:900;
+      background:rgba(0,0,0,.75); backdrop-filter:blur(8px);
+      display:none; align-items:center; justify-content:center;
+      padding:20px;
+    }
+    .modal-overlay.active { display:flex; animation:fade-in .25s ease; }
+    .modal-box {
+      background:linear-gradient(160deg,#2D1B69,#1E1B4B);
+      border:1px solid rgba(255,255,255,.15);
+      border-radius:var(--r); padding:28px 24px;
+      width:100%; max-width:360px; text-align:center;
+      animation:bounce-in .4s ease;
+    }
+    .modal-em    { font-size:52px; margin-bottom:12px; }
+    .modal-title { color:#fff; font-size:22px; font-weight:900; margin-bottom:8px; }
+    .modal-sub   { color:rgba(255,255,255,.55); font-size:14px; font-weight:600; margin-bottom:20px; line-height:1.5; }
+    .modal-code-display {
+      background:rgba(0,0,0,.4); border:2px solid var(--accent);
+      border-radius:var(--r-sm); padding:14px;
+      margin-bottom:20px;
+    }
+    .modal-code-val { font-family:'Fredoka One',cursive; font-size:32px; color:var(--accent-l); letter-spacing:3px; }
+    .modal-code-lbl { color:rgba(255,255,255,.4); font-size:12px; font-weight:700; margin-top:4px; }
+    .modal-btns { display:flex; flex-direction:column; gap:10px; }
+
+    /* ══════════════════════════════════════
+       SCREEN: HOME
+    ══════════════════════════════════════ */
+    #screen-home { padding-bottom:80px; overflow-y:auto; }
+
+    .home-hdr {
+      background:rgba(0,0,0,.3); backdrop-filter:blur(12px);
+      padding:14px 18px;
+      padding-top:calc(14px + env(safe-area-inset-top,0));
+      border-bottom:1px solid var(--border);
+    }
+    .home-hdr-top { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .av-circle {
+      width:46px; height:46px; border-radius:50%;
+      background:linear-gradient(135deg,var(--primary-l),var(--primary));
+      border:2.5px solid var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; flex-shrink:0;
+    }
+    .user-info { flex:1; min-width:0; }
+    .user-name-h { color:#fff; font-weight:900; font-size:16px; line-height:1.2; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .user-lvl-h  { color:var(--accent-l); font-size:12px; font-weight:700; }
+    .chip {
+      display:flex; align-items:center; gap:5px;
+      background:rgba(255,255,255,.1); border-radius:20px;
+      padding:5px 10px; color:#fff; font-size:13px; font-weight:800;
+    }
+    .xp-row { display:flex; align-items:center; gap:8px; }
+    .xp-track { flex:1; height:8px; background:rgba(255,255,255,.14); border-radius:4px; overflow:hidden; }
+    .xp-fill  { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-l)); border-radius:4px; transition:width .7s ease; }
+    .xp-lbl   { color:rgba(255,255,255,.55); font-size:11px; font-weight:800; white-space:nowrap; }
+
+    /* Daily Message Card */
+    .daily-card {
+      margin:16px 18px 0;
+      background:linear-gradient(135deg,rgba(124,58,237,.25),rgba(91,33,182,.15));
+      border:1px solid rgba(124,58,237,.4);
+      border-radius:var(--r); padding:14px 16px;
+      animation:slide-up .4s ease;
+    }
+    .daily-card-lbl { color:var(--primary-ll); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:5px; }
+    .daily-card-txt { color:#fff; font-size:14px; font-weight:700; line-height:1.45; }
+
+    /* Mini Fact Card */
+    .fact-card {
+      margin:12px 18px 0;
+      background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(217,119,6,.1));
+      border:1px solid rgba(245,158,11,.35);
+      border-radius:var(--r); padding:14px 16px;
+      display:flex; align-items:center; gap:12px;
+      animation:slide-up .4s ease .1s both;
+    }
+    .fact-em   { font-size:28px; flex-shrink:0; }
+    .fact-body { flex:1; }
+    .fact-lbl  { color:var(--accent); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1px; margin-bottom:4px; }
+    .fact-txt  { color:#fff; font-size:13px; font-weight:700; line-height:1.4; }
+    .fact-btn  {
+      background:rgba(245,158,11,.25); border:1px solid rgba(245,158,11,.4);
+      border-radius:20px; padding:5px 12px;
+      color:var(--accent-l); font-size:12px; font-weight:800;
+      cursor:pointer; white-space:nowrap; flex-shrink:0;
+      transition:all .2s;
+    }
+    .fact-btn:active { transform:scale(.92); }
+    .fact-btn.done { opacity:.4; cursor:default; }
+
+    .units-wrap { padding:16px 18px 0; display:flex; flex-direction:column; gap:12px; }
+    .units-section-title {
+      color:rgba(255,255,255,.4); font-size:11px; font-weight:800;
+      text-transform:uppercase; letter-spacing:1.2px;
+      margin-bottom:-4px;
+    }
+
+    .uc {
+      border-radius:var(--r); padding:17px 18px;
+      display:flex; align-items:center; gap:15px;
+      cursor:pointer; position:relative; overflow:hidden;
+      transition:transform .18s, box-shadow .18s;
+    }
+    .uc::before {
+      content:''; position:absolute; inset:0;
+      background:linear-gradient(130deg,rgba(255,255,255,.18) 0%,transparent 55%);
+      pointer-events:none;
+    }
+    .uc.unlocked { box-shadow:var(--shadow); }
+    .uc.unlocked:active { transform:scale(.975); }
+    .uc.locked { opacity:.42; cursor:default; filter:grayscale(.6); }
+    .uc-em {
+      width:52px; height:52px; border-radius:50%;
+      background:rgba(255,255,255,.22);
+      display:flex; align-items:center; justify-content:center;
+      font-size:26px; flex-shrink:0;
+    }
+    .uc-info { flex:1; min-width:0; }
+    .uc-name { color:#fff; font-size:15px; font-weight:900; }
+    .uc-desc { color:rgba(255,255,255,.6); font-size:12px; font-weight:600; margin-top:2px; }
+    .uc-stars { display:flex; gap:2px; margin-top:5px; }
+    .uc-star  { font-size:16px; }
+    .uc-right { font-size:22px; }
+    .uc-badge {
+      position:absolute; top:10px; right:12px;
+      font-size:11px; font-weight:800;
+      background:rgba(255,255,255,.2); color:#fff;
+      padding:3px 9px; border-radius:20px;
+    }
+
+    /* ══════════════════════════════════════
+       SCREEN: LESSON
+    ══════════════════════════════════════ */
+    #screen-lesson { padding-top:env(safe-area-inset-top,0); }
+    .lesson-hdr {
+      padding:14px 18px;
+      display:flex; align-items:center; gap:12px;
+    }
+    .close-btn {
+      width:36px; height:36px; border-radius:50%;
+      background:rgba(255,255,255,.1); border:none;
+      color:#fff; font-size:16px; cursor:pointer;
+      display:flex; align-items:center; justify-content:center;
+      flex-shrink:0; transition:background .2s;
+    }
+    .close-btn:hover { background:rgba(255,255,255,.18); }
+    .prog-dots { flex:1; display:flex; gap:4px; }
+    .pdot {
+      flex:1; height:6px; border-radius:3px;
+      background:rgba(255,255,255,.18); transition:background .3s;
+    }
+    .pdot.c   { background:var(--ok-l); }
+    .pdot.w   { background:var(--err-l); }
+    .pdot.cur { background:rgba(255,255,255,.7); animation:pulse-dot .9s ease-in-out infinite; }
+    .xp-counter {
+      background:rgba(245,158,11,.18); border:1px solid rgba(245,158,11,.4);
+      border-radius:20px; padding:5px 11px;
+      color:var(--accent-l); font-weight:900; font-size:14px; flex-shrink:0;
+    }
+
+    .lesson-body {
+      flex:1; padding:16px 18px 24px;
+      display:flex; flex-direction:column; gap:18px; overflow-y:auto;
+    }
+    .q-box {
+      background:rgba(255,255,255,.1); backdrop-filter:blur(10px);
+      border:2px solid rgba(255,255,255,.2);
+      border-radius:var(--r); padding:28px 20px;
+      text-align:center; transition:border-color .3s;
+    }
+    .q-label { color:rgba(255,255,255,.55); font-size:13px; font-weight:700; margin-bottom:8px; }
+    .q-text  { font-family:'Fredoka One',cursive; font-size:52px; color:#fff; line-height:1; }
+    .q-num   { color:var(--accent-l); }
+    .q-op    { color:rgba(255,255,255,.5); }
+
+    .feedback {
+      text-align:center; padding:13px 16px;
+      border-radius:var(--r-sm); font-weight:800; font-size:15px;
+      display:none; animation:slide-up .3s ease;
+    }
+    .feedback.ok  { background:rgba(16,185,129,.2); color:#34D399; border:1px solid rgba(52,211,153,.4); display:block; }
+    .feedback.err { background:rgba(239,68,68,.2);  color:#F87171; border:1px solid rgba(248,113,113,.4); display:block; }
+
+    .ans-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; }
+    .ans-btn {
+      padding:18px 12px; border-radius:var(--r);
+      border:2px solid rgba(255,255,255,.15);
+      background:rgba(255,255,255,.1); backdrop-filter:blur(4px);
+      color:#fff;
+      font-family:'Fredoka One',cursive; font-size:30px;
+      cursor:pointer; transition:all .15s cubic-bezier(.34,1.56,.64,1);
+    }
+    .ans-btn:hover:not(:disabled) { border-color:rgba(255,255,255,.4); background:rgba(255,255,255,.17); transform:scale(1.03); }
+    .ans-btn:active:not(:disabled) { transform:scale(.94); }
+    .ans-btn.a-ok   { background:rgba(16,185,129,.3); border-color:#34D399; animation:bounce-in .35s ease; }
+    .ans-btn.a-err  { background:rgba(239,68,68,.3);  border-color:#F87171; animation:shake .4s ease; }
+    .ans-btn.a-show { background:rgba(16,185,129,.25); border-color:#34D399; }
+    .ans-btn:disabled { cursor:default; }
+
+    .xp-float {
+      position:fixed; pointer-events:none;
+      font-family:'Fredoka One',cursive; font-size:21px;
+      color:var(--accent-l); z-index:500;
+      animation:float-up 1s ease-out forwards;
+    }
+
+    /* ══════════════════════════════════════
+       SCREEN: RESULT
+    ══════════════════════════════════════ */
+    #screen-result {
+      align-items:center; justify-content:flex-start;
+      padding:36px 24px 40px; gap:20px; text-align:center; overflow-y:auto;
+    }
+    .res-em    { font-size:64px; animation:bounce-in .6s ease; }
+    .res-stars { display:flex; gap:6px; justify-content:center; }
+    .res-star  {
+      font-size:50px; opacity:0;
+      transform:scale(0) rotate(-20deg);
+      transition:all .45s cubic-bezier(.34,1.56,.64,1);
+    }
+    .res-star.lit { opacity:1; transform:scale(1) rotate(0); }
+    .res-title { color:#fff; font-size:30px; font-weight:900; }
+    .res-xp-box {
+      background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(245,158,11,.08));
+      border:2px solid rgba(245,158,11,.4);
+      border-radius:var(--r); padding:16px 28px; width:100%;
+    }
+    .res-xp-amt { font-size:38px; font-weight:900; color:var(--accent-l); }
+    .res-xp-lbl { font-size:14px; color:rgba(255,255,255,.55); font-weight:700; }
+    .res-stats  { display:grid; grid-template-columns:1fr 1fr; gap:11px; width:100%; }
+    .res-stat   { background:rgba(255,255,255,.08); border-radius:var(--r-sm); padding:14px; }
+    .res-stat-v { font-size:26px; font-weight:900; color:#fff; }
+    .res-stat-l { font-size:12px; color:rgba(255,255,255,.45); font-weight:700; margin-top:2px; }
+    .res-btns   { display:flex; flex-direction:column; gap:11px; width:100%; }
+
+    /* ══════════════════════════════════════
+       SCREEN: PROGRESS
+    ══════════════════════════════════════ */
+    #screen-progress { padding-bottom:80px; overflow-y:auto; }
+    .prog-hdr {
+      background:rgba(0,0,0,.3); backdrop-filter:blur(12px);
+      padding:22px 20px;
+      padding-top:calc(22px + env(safe-area-inset-top,0));
+      border-bottom:1px solid var(--border);
+      text-align:center;
+    }
+    .prog-av   { font-size:54px; margin-bottom:8px; }
+    .prog-names { margin-bottom:4px; }
+    .prog-nickname { color:#fff; font-size:20px; font-weight:900; }
+    .prog-realname  { color:rgba(255,255,255,.4); font-size:13px; font-weight:700; }
+    .prog-cls  { color:rgba(255,255,255,.4); font-size:14px; font-weight:700; margin-top:2px; }
+
+    .code-reveal {
+      display:inline-flex; align-items:center; gap:8px;
+      background:rgba(0,0,0,.3); border:1px solid rgba(255,255,255,.15);
+      border-radius:20px; padding:6px 14px; margin-top:10px; cursor:pointer;
+    }
+    .code-reveal-val { color:var(--accent-l); font-family:'Fredoka One',cursive; font-size:16px; letter-spacing:2px; }
+    .code-reveal-lbl { color:rgba(255,255,255,.35); font-size:11px; font-weight:700; }
+    .code-copy-hint  { color:rgba(255,255,255,.25); font-size:10px; font-weight:700; }
+
+    .lvl-card {
+      margin:18px; border-radius:var(--r);
+      background:linear-gradient(135deg,#7C3AED,#4C1D95);
+      padding:20px; box-shadow:0 8px 32px rgba(124,58,237,.45);
+    }
+    .lvl-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:14px; }
+    .lvl-num   { font-size:52px; font-weight:900; color:#fff; line-height:1; }
+    .lvl-lbl   { color:rgba(255,255,255,.6); font-size:13px; font-weight:700; }
+    .lvl-name  { color:var(--accent-l); font-size:15px; font-weight:800; margin-top:4px; }
+    .lvl-bar   { height:10px; background:rgba(255,255,255,.2); border-radius:5px; overflow:hidden; }
+    .lvl-fill  { height:100%; background:linear-gradient(90deg,var(--accent),var(--accent-l)); border-radius:5px; transition:width 1s ease; }
+    .lvl-xp-t  { color:rgba(255,255,255,.5); font-size:12px; font-weight:700; margin-top:6px; }
+
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:11px; margin:0 18px 18px; }
+    .stat-c  { background:rgba(255,255,255,.07); border-radius:var(--r-sm); padding:15px; text-align:center; }
+    .stat-ci { font-size:28px; margin-bottom:5px; }
+    .stat-cv { color:#fff; font-size:22px; font-weight:900; }
+    .stat-cl { color:rgba(255,255,255,.45); font-size:11px; font-weight:700; margin-top:2px; }
+
+    .up-wrap  { margin:0 18px 20px; }
+    .up-title { color:rgba(255,255,255,.4); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:1.2px; margin-bottom:12px; }
+    .up-row   { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+    .up-em    { font-size:24px; width:30px; text-align:center; }
+    .up-info  { flex:1; }
+    .up-n     { color:#fff; font-size:14px; font-weight:700; }
+    .up-s     { display:flex; gap:2px; }
+    .up-st    { font-size:14px; }
+    .up-acc   { color:rgba(255,255,255,.4); font-size:12px; font-weight:700; }
+
+    /* ══════════════════════════════════════
+       SCREEN: LEADERBOARD
+    ══════════════════════════════════════ */
+    #screen-leaderboard { padding-bottom:80px; overflow-y:auto; }
+    .lb-hdr {
+      background:rgba(0,0,0,.3); backdrop-filter:blur(12px);
+      padding:22px 20px;
+      padding-top:calc(22px + env(safe-area-inset-top,0));
+      border-bottom:1px solid var(--border); text-align:center;
+    }
+    .lb-trophy { font-size:34px; margin-bottom:8px; }
+    .lb-title  { color:#fff; font-size:22px; font-weight:900; }
+    .lb-cls    { color:rgba(255,255,255,.45); font-size:14px; font-weight:700; margin-top:4px; }
+
+    .lb-list { padding:16px 18px; display:flex; flex-direction:column; gap:10px; }
+    .lb-item {
+      background:rgba(255,255,255,.07); border-radius:var(--r-sm);
+      padding:13px 15px; display:flex; align-items:center; gap:12px;
+      border:1px solid transparent; transition:all .2s;
+      animation:slide-up .3s ease both;
+    }
+    .lb-item.me   { background:rgba(124,58,237,.2); border-color:rgba(124,58,237,.45); }
+    .lb-item.rk-1 { background:rgba(245,158,11,.15); border-color:rgba(245,158,11,.4); }
+    .lb-item.rk-2 { background:rgba(148,163,184,.12); border-color:rgba(148,163,184,.3); }
+    .lb-item.rk-3 { background:rgba(180,110,50,.12); border-color:rgba(180,110,50,.3); }
+    .lb-rk   { font-size:18px; font-weight:900; color:rgba(255,255,255,.35); width:28px; text-align:center; flex-shrink:0; }
+    .lb-av   { font-size:28px; flex-shrink:0; }
+    .lb-inf  { flex:1; min-width:0; }
+    .lb-n    { color:#fff; font-size:15px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .lb-g    { color:rgba(255,255,255,.4); font-size:12px; font-weight:700; }
+    .lb-xp-v { color:var(--accent-l); font-size:16px; font-weight:900; text-align:right; }
+    .lb-xp-l { color:rgba(255,255,255,.35); font-size:11px; font-weight:700; text-align:right; }
+
+    /* ── SHARED ── */
+    .toast {
+      position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+      background:rgba(15,12,41,.96); backdrop-filter:blur(20px);
+      color:#fff; padding:11px 20px; border-radius:50px;
+      font-weight:700; font-size:14px; z-index:999;
+      border:1px solid rgba(255,255,255,.12); white-space:nowrap;
+      max-width:90vw; overflow:hidden; text-overflow:ellipsis;
+      animation:slide-up .3s ease;
+    }
+    .streak-toast {
+      position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+      background:linear-gradient(135deg,#F59E0B,#D97706);
+      color:#fff; padding:22px 36px; border-radius:var(--r);
+      font-size:22px; font-weight:900; text-align:center;
+      z-index:800; box-shadow:0 20px 60px rgba(0,0,0,.55);
+      animation:bounce-in .5s ease;
+    }
+    .empty-state { text-align:center; padding:44px 24px; color:rgba(255,255,255,.35); }
+    .empty-state .ei { font-size:50px; margin-bottom:12px; }
+    .empty-state .et { font-weight:800; font-size:16px; margin-bottom:8px; color:rgba(255,255,255,.5); }
+    .empty-state .ed { font-size:13px; line-height:1.5; }
+
+    .loading-spinner {
+      text-align:center; padding:30px;
+      color:rgba(255,255,255,.4); font-weight:700;
+    }
+
+    @media (max-width:360px) {
+      .q-text { font-size:42px; }
+      .ans-btn { font-size:26px; padding:15px 8px; }
+      .avatar-grid { grid-template-columns:repeat(5,1fr); }
+      .grade-grid { grid-template-columns:repeat(2,1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<div id="stars-bg"></div>
+
+<!-- ══════════════════════════════════════
+     WELCOME
+══════════════════════════════════════ -->
+<div id="screen-welcome" class="screen">
+  <span class="welcome-logo">⭐</span>
+  <div>
+    <div class="welcome-title">ÇARP<em>MATİK</em></div>
+    <div class="welcome-sub">Matematik öğrenmek artık eğlenceli!</div>
+  </div>
+  <div class="welcome-ctas">
+    <button class="btn btn-primary btn-lg btn-full" onclick="UI.show('setup')">
+      🚀 Hesap Oluştur
+    </button>
+    <button class="btn btn-outline btn-full" onclick="UI.show('login')">
+      🎒 Kodumla Giriş Yap
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     SETUP
+══════════════════════════════════════ -->
+<div id="screen-setup" class="screen">
+  <div class="setup-hero">
+    <div class="si">👋</div>
+    <h2>Merhaba! Seni tanıyalım</h2>
+    <p>Birkaç adımda hesabını oluştur</p>
+  </div>
+  <div class="setup-body">
+
+    <div>
+      <label class="form-label">📝 Adın ne?</label>
+      <input class="form-input" id="setup-name" placeholder="Adını yaz..."
+             maxlength="20" oninput="Setup.onNameInput(this.value)">
+    </div>
+
+    <div>
+      <label class="form-label">🏫 Kaçıncı sınıftasın?</label>
+      <div class="grade-grid" id="grade-grid">
+        <button class="grade-btn" data-v="2">2. Sınıf</button>
+        <button class="grade-btn" data-v="3">3. Sınıf</button>
+        <button class="grade-btn" data-v="4">4. Sınıf</button>
+        <button class="grade-btn" data-v="5">5. Sınıf</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="form-label">🎨 Karakterini seç</label>
+      <div class="avatar-grid" id="av-grid"></div>
+    </div>
+
+    <div>
+      <label class="form-label">🦁 Takma adın</label>
+      <div class="nick-preview">
+        <div>
+          <div class="nick-preview-text" id="nick-display">—</div>
+          <div class="nick-preview-sub">Beğenmezsen değiştirebilirsin</div>
+        </div>
+        <button class="nick-refresh" onclick="Setup.rollNick()" title="Yeni isim">🔄</button>
+      </div>
+    </div>
+
+    <div class="code-box">
+      <div class="code-box-label">🏆 Sınıf Kodu (isteğe bağlı)</div>
+      <input class="form-input" id="setup-class-code" placeholder="Öğretmeninin kodu..."
+             maxlength="8" style="text-transform:uppercase;">
+      <p style="color:rgba(255,255,255,.35);font-size:12px;margin-top:6px;font-weight:600;">
+        Sınıf sıralamasına katılmak için gir
+      </p>
+    </div>
+
+    <button class="btn btn-primary btn-lg btn-full" onclick="Setup.create()">
+      ⭐ Oyuna Başla!
+    </button>
+    <button class="btn btn-outline btn-full btn-sm" onclick="UI.show('welcome')" style="margin-top:-8px">
+      ← Geri
+    </button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LOGIN
+══════════════════════════════════════ -->
+<div id="screen-login" class="screen">
+  <div class="login-icon">🔑</div>
+  <div class="login-title">Tekrar Hoş Geldin!</div>
+  <div class="login-sub">Kayıt kodunu girerek devam et</div>
+  <div class="login-form">
+    <input class="form-input" id="login-code" placeholder="8 haneli kodun (örn: AB3X9K2M)"
+           maxlength="8" style="text-transform:uppercase;text-align:center;letter-spacing:3px;font-size:20px;">
+    <div class="login-error" id="login-error">❌ Kod bulunamadı. Kontrol et.</div>
+    <button class="btn btn-primary btn-lg btn-full" onclick="Auth.login()">Giriş Yap</button>
+    <button class="btn btn-outline btn-full btn-sm" onclick="UI.show('welcome')">← Geri</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     MODAL: SAVE CODE
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-save-code">
+  <div class="modal-box">
+    <div class="modal-em">🔐</div>
+    <div class="modal-title">Kodunu Kaydet!</div>
+    <div class="modal-sub">
+      Bu kod olmadan hesabına geri dönemezsin.<br>
+      Defterine yaz veya ekran görüntüsü al!
+    </div>
+    <div class="modal-code-display">
+      <div class="modal-code-val" id="modal-code-val">—</div>
+      <div class="modal-code-lbl">Giriş Kodun</div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn btn-accent btn-full" onclick="Auth.copyCode()">
+        📋 Kopyala
+      </button>
+      <button class="btn btn-success btn-full" onclick="Auth.confirmSaved()">
+        ✅ Kaydettim, Oyuna Başla!
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     HOME
+══════════════════════════════════════ -->
+<div id="screen-home" class="screen">
+  <div class="home-hdr">
+    <div class="home-hdr-top">
+      <div class="av-circle" id="h-avatar">🦁</div>
+      <div class="user-info">
+        <div class="user-name-h" id="h-nickname">Kızgın Timsah</div>
+        <div class="user-lvl-h"  id="h-level">Seviye 1 · Yıldız Çırağı</div>
+      </div>
+      <div class="chip">🔥 <span id="h-streak">0</span></div>
+    </div>
+    <div class="xp-row">
+      <div class="xp-track"><div class="xp-fill" id="h-xp-bar" style="width:0%"></div></div>
+      <div class="xp-lbl" id="h-xp-lbl">0 XP</div>
+    </div>
+  </div>
+
+  <div id="daily-card-wrap"></div>
+  <div id="fact-card-wrap"></div>
+
+  <div class="units-wrap" id="units-list"></div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LESSON
+══════════════════════════════════════ -->
+<div id="screen-lesson" class="screen">
+  <div class="lesson-hdr">
+    <button class="close-btn" onclick="Lesson.confirmClose()">✕</button>
+    <div class="prog-dots" id="prog-dots"></div>
+    <div class="xp-counter" id="l-xp-counter">⭐ 0</div>
+  </div>
+  <div class="lesson-body">
+    <div class="q-box" id="q-box">
+      <div class="q-label" id="q-label">Hesapla!</div>
+      <div class="q-text">
+        <span class="q-num" id="q-a">3</span>
+        <span class="q-op"> × </span>
+        <span class="q-num" id="q-b">4</span>
+        <span class="q-op"> = ?</span>
+      </div>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="ans-grid" id="ans-grid"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     RESULT
+══════════════════════════════════════ -->
+<div id="screen-result" class="screen">
+  <div class="res-em" id="res-em">🌱</div>
+  <div class="res-stars">
+    <div class="res-star" id="rs-1">⭐</div>
+    <div class="res-star" id="rs-2">⭐</div>
+    <div class="res-star" id="rs-3">⭐</div>
+  </div>
+  <div class="res-title" id="res-title">Harika!</div>
+  <div class="res-xp-box">
+    <div class="res-xp-amt" id="res-xp">+0 XP</div>
+    <div class="res-xp-lbl">kazandın! 🎉</div>
+  </div>
+  <div class="res-stats">
+    <div class="res-stat"><div class="res-stat-v" id="res-acc">0%</div><div class="res-stat-l">Doğruluk</div></div>
+    <div class="res-stat"><div class="res-stat-v" id="res-time">0s</div><div class="res-stat-l">Süre</div></div>
+  </div>
+  <div class="res-btns">
+    <button class="btn btn-primary btn-lg btn-full" onclick="UI.goHome()">🏠 Ana Menüye Dön</button>
+    <button class="btn btn-outline btn-full" onclick="Lesson.replay()">🔄 Tekrar Oyna</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     PROGRESS
+══════════════════════════════════════ -->
+<div id="screen-progress" class="screen">
+  <div class="prog-hdr">
+    <div class="prog-av" id="p-av">🦁</div>
+    <div class="prog-names">
+      <div class="prog-nickname" id="p-nickname">Kızgın Timsah</div>
+      <div class="prog-realname" id="p-realname">Ahmet</div>
+    </div>
+    <div class="prog-cls" id="p-cls">3. Sınıf</div>
+    <div class="code-reveal" onclick="Auth.copyCode()" title="Kopyalamak için dokun">
+      <div>
+        <div class="code-reveal-val" id="p-code">—</div>
+        <div class="code-reveal-lbl">Giriş Kodun</div>
+      </div>
+      <div class="code-copy-hint">📋 kopyala</div>
+    </div>
+  </div>
+
+  <div class="lvl-card">
+    <div class="lvl-card-top">
+      <div>
+        <div class="lvl-lbl">Seviye</div>
+        <div class="lvl-num" id="p-lvlnum">1</div>
+        <div class="lvl-name" id="p-lvlname">Yıldız Çırağı</div>
+      </div>
+      <div class="chip">🔥 <span id="p-streak">0</span> gün</div>
+    </div>
+    <div class="lvl-bar"><div class="lvl-fill" id="p-xp-bar" style="width:0%"></div></div>
+    <div class="lvl-xp-t" id="p-xp-txt">0 / 200 XP</div>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-c"><div class="stat-ci">⭐</div><div class="stat-cv" id="p-total-xp">0</div><div class="stat-cl">Toplam XP</div></div>
+    <div class="stat-c"><div class="stat-ci">✅</div><div class="stat-cv" id="p-lessons">0</div><div class="stat-cl">Ders Tamam</div></div>
+    <div class="stat-c"><div class="stat-ci">🌟</div><div class="stat-cv" id="p-stars">0</div><div class="stat-cl">Toplam Yıldız</div></div>
+    <div class="stat-c"><div class="stat-ci">🏆</div><div class="stat-cv" id="p-rank">#–</div><div class="stat-cl">Sınıf Sırası</div></div>
+  </div>
+
+  <div class="up-wrap">
+    <div class="up-title">Ünite İlerlemesi</div>
+    <div id="up-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     LEADERBOARD
+══════════════════════════════════════ -->
+<div id="screen-leaderboard" class="screen">
+  <div class="lb-hdr">
+    <div class="lb-trophy">🏆</div>
+    <div class="lb-title">Sınıf Sıralaması</div>
+    <div class="lb-cls" id="lb-cls">–</div>
+  </div>
+  <div class="lb-list" id="lb-list">
+    <div class="loading-spinner">⏳ Yükleniyor...</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     BOTTOM NAV
+══════════════════════════════════════ -->
+<nav id="bot-nav">
+  <button class="nav-btn" id="nav-home"        onclick="UI.tab('home')">        <span class="ni">🏠</span><span class="nl">Dersler</span></button>
+  <button class="nav-btn" id="nav-progress"    onclick="UI.tab('progress')">    <span class="ni">📊</span><span class="nl">İlerleme</span></button>
+  <button class="nav-btn" id="nav-leaderboard" onclick="UI.tab('leaderboard')"> <span class="ni">🏆</span><span class="nl">Sıralama</span></button>
+</nav>
+
+<!-- ══════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════ -->
+<script type="module">
+
+/* ─────────────────────────────────────────
+   FIREBASE CONFIG
+───────────────────────────────────────── */
+import { initializeApp }
+  from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+import {
+  getFirestore, doc, getDoc, setDoc, collection,
+  query, orderBy, limit, onSnapshot, serverTimestamp
+} from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+
+const FB = {
+  apiKey: "AIzaSyB1rqvNjCE2pXsdjWbh3ccN6HhuxMHniEs",
+  authDomain: "carpmatik-82e96.firebaseapp.com",
+  databaseURL: "https://carpmatik-82e96-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "carpmatik-82e96",
+  storageBucket: "carpmatik-82e96.firebasestorage.app",
+  messagingSenderId: "398424874634",
+  appId: "1:398424874634:web:87a43943f4598c3fed9773"
+};
+
+const app = initializeApp(FB);
+const db  = getFirestore(app);
+
+/* ─────────────────────────────────────────
+   CONSTANTS
+───────────────────────────────────────── */
+const AVATARS = ['🦁','🐯','🐻','🦊','🐸','🦋','🐬','🦄','🐉','🦅','🐼','🐨'];
+
+const NICK_ADJ = [
+  'Kızgın','Uçan','Gizli','Hızlı','Cesur',
+  'Sinsi','Devasa','Küçük','Gizemli','Vahşi',
+  'Parlak','Karanlık','Altın','Gümüş','Elektrik'
+];
+const NICK_ANI = [
+  'Timsah','Kaplan','Ejderha','Şahin','Kurt',
+  'Aslan','Panda','Köpekbalığı','Ahtapot','Kartal',
+  'Leopar','Kobra','Boğa','Bufalo','Jaguar'
+];
+
+const LEVEL_NAMES = [
+  'Yıldız Çırağı','Hesap Kahramanı','Çarpım Ustası','Matematik Sihirbazı',
+  'Sayı Dahi','Yıldız Generali','Altın Kalem','Efsane Hesapçı',
+  'Matematik Efsanesi','Ölümsüz Yıldız'
+];
+
+const UNITS = [
+  { id:1,  name:"1'ler ve 2'ler",  tables:[1,2],               emoji:'🌱', desc:'Başlangıç seviyesi',    g:'linear-gradient(135deg,#4ADE80,#22C55E)' },
+  { id:2,  name:"2'ler ve 5'ler",  tables:[2,5],               emoji:'🌿', desc:'Kolay adımlar',          g:'linear-gradient(135deg,#22D3EE,#0EA5E9)' },
+  { id:3,  name:"3'ler ve 10'lar", tables:[3,10],              emoji:'🍃', desc:'Ritim bulmaya başla',    g:'linear-gradient(135deg,#A78BFA,#7C3AED)' },
+  { id:4,  name:"4'ler ve 3'ler",  tables:[4,3],               emoji:'🌸', desc:'Biraz daha zorlu',       g:'linear-gradient(135deg,#F472B6,#EC4899)' },
+  { id:5,  name:"5'ler ve 4'ler",  tables:[5,4],               emoji:'🌺', desc:'İlerlemeye devam!',      g:'linear-gradient(135deg,#FB923C,#F97316)' },
+  { id:6,  name:"6'lar",           tables:[6],                 emoji:'⭐', desc:'Orta seviye',            g:'linear-gradient(135deg,#FBBF24,#F59E0B)' },
+  { id:7,  name:"7'ler",           tables:[7],                 emoji:'🌟', desc:'Zor başlıyor!',          g:'linear-gradient(135deg,#34D399,#10B981)' },
+  { id:8,  name:"8'ler",           tables:[8],                 emoji:'💫', desc:'Neredeyse ustasın',      g:'linear-gradient(135deg,#60A5FA,#3B82F6)' },
+  { id:9,  name:"9'lar",           tables:[9],                 emoji:'🔥', desc:'Son büyük engel',        g:'linear-gradient(135deg,#F87171,#EF4444)' },
+  { id:10, name:"Karışık Boss",    tables:[1,2,3,4,5,6,7,8,9,10], emoji:'👑', desc:'Tüm tabloları test et!', g:'linear-gradient(135deg,#C084FC,#A855F7)' },
+];
+
+const Q_PER_LESSON = 12;
+const XP_CORRECT   = 10;
+const XP_PER_LVL   = 200;
+const FB_ANSWERS   = ['😅 Neredeyse!','💡 Bir daha dene!','🤔 Dikkatli ol!','👀 Bak bir daha!'];
+const OK_ANSWERS   = ['🎉 Süper!','✨ Harika!','🌟 Bravo!','💪 Mükemmel!','🔥 Tam isabet!','👏 Aferin!','⭐ Harika iş!','🚀 Muhteşem!'];
+
+/* ─────────────────────────────────────────
+   STATE
+───────────────────────────────────────── */
+let user        = null;
+let lesson      = null;
+let lastUnitId  = null;
+let lbUnsub     = null;
+let setupNick   = '';
+let setupAvatar = AVATARS[0];
+let setupGrade  = '';
+let factClaimed = false;
+
+/* ─────────────────────────────────────────
+   HELPERS
+───────────────────────────────────────── */
+function randId() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:8}, ()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+function rnd(arr) { return arr[Math.floor(Math.random()*arr.length)]; }
+function shuffle(a) {
+  for(let i=a.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; }
+  return a;
+}
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+function lvl(xp)      { return Math.floor(xp / XP_PER_LVL) + 1; }
+function lvlName(l)   { return LEVEL_NAMES[Math.min(l-1, LEVEL_NAMES.length-1)]; }
+function xpInLvl(xp)  { return xp % XP_PER_LVL; }
+function xpPct(xp)    { return (xpInLvl(xp) / XP_PER_LVL) * 100; }
+
+function genNick() {
+  return `${rnd(NICK_ADJ)} ${rnd(NICK_ANI)}`;
+}
+
+function streakBonus() {
+  if (!user) return 0;
+  if (user.streak >= 7) return 10;
+  if (user.streak >= 3) return 5;
+  return 0;
+}
+
+/* ─────────────────────────────────────────
+   LOCAL STORAGE
+───────────────────────────────────────── */
+function loadLocal()  { try { const d=localStorage.getItem('cm_user'); return d?JSON.parse(d):null; } catch{ return null; } }
+function saveLocal()  { try { localStorage.setItem('cm_user', JSON.stringify(user)); } catch(e){ console.warn(e); } }
+
+/* ─────────────────────────────────────────
+   FIREBASE SYNC
+───────────────────────────────────────── */
+async function syncUser() {
+  if (!user) return;
+  try {
+    // Save full user doc
+    await setDoc(doc(db, 'users', user.id), {
+      name:         user.name,
+      nickname:     user.nickname,
+      avatar:       user.avatar,
+      grade:        user.grade,
+      classCode:    user.classCode || null,
+      xp:           user.xp,
+      streak:       user.streak,
+      totalLessons: user.totalLessons || 0,
+      updatedAt:    serverTimestamp()
+    }, { merge: true });
+
+    // Save to class leaderboard
+    if (user.classCode) {
+      await setDoc(
+        doc(db, `classes/${user.classCode}/members`, user.id),
+        {
+          name:     user.name,
+          nickname: user.nickname,
+          avatar:   user.avatar,
+          grade:    user.grade,
+          xp:       user.xp,
+          streak:   user.streak,
+          updatedAt: serverTimestamp()
+        },
+        { merge: true }
+      );
+    }
+  } catch(e) { console.warn('Firebase sync:', e.message); }
+}
+
+/* ─────────────────────────────────────────
+   AUTH MODULE
+───────────────────────────────────────── */
+window.Auth = {
+
+  async login() {
+    const code = document.getElementById('login-code').value.trim().toUpperCase();
+    if (code.length < 8) { Auth.loginError('Kodu tam gir (8 karakter)!'); return; }
+
+    document.getElementById('login-error').style.display = 'none';
+    toast('🔍 Aranıyor...');
+
+    try {
+      const snap = await getDoc(doc(db, 'users', code));
+      if (!snap.exists()) {
+        // Also try searching by old format — just in case
+        Auth.loginError('Kod bulunamadı. Kontrol et!');
+        return;
+      }
+      const data = snap.data();
+      user = {
+        id:           code,
+        name:         data.name       || 'Kullanıcı',
+        nickname:     data.nickname   || genNick(),
+        avatar:       data.avatar     || AVATARS[0],
+        grade:        data.grade      || '3',
+        classCode:    data.classCode  || null,
+        xp:           data.xp         || 0,
+        streak:       data.streak     || 0,
+        lastPlayDate: data.lastPlayDate || null,
+        totalLessons: data.totalLessons || 0,
+        createdAt:    data.createdAt  || Date.now(),
+        units:        data.units      || defaultUnits()
+      };
+      saveLocal();
+      updateStreak();
+      toast(`🎉 Hoş geldin, ${user.nickname}!`);
+      openApp();
+    } catch(e) {
+      console.error(e);
+      Auth.loginError('Bağlantı hatası. İnternet bağlantını kontrol et!');
+    }
+  },
+
+  loginError(msg) {
+    const el = document.getElementById('login-error');
+    el.textContent = '❌ ' + msg;
+    el.style.display = 'block';
+  },
+
+  copyCode() {
+    if (!user) return;
+    try {
+      navigator.clipboard.writeText(user.id);
+      toast('📋 Kod kopyalandı: ' + user.id);
+    } catch {
+      toast('Kodun: ' + user.id);
+    }
+  },
+
+  confirmSaved() {
+    document.getElementById('modal-save-code').classList.remove('active');
+    openApp();
+  }
+};
+
+/* ─────────────────────────────────────────
+   SETUP MODULE
+───────────────────────────────────────── */
+window.Setup = {
+  onNameInput(val) {
+    if (val.trim() && !setupNick) Setup.rollNick();
+  },
+
+  rollNick() {
+    setupNick = genNick();
+    document.getElementById('nick-display').textContent = setupNick;
+  },
+
+  async create() {
+    const name      = document.getElementById('setup-name').value.trim();
+    const classCode = document.getElementById('setup-class-code').value.trim().toUpperCase() || null;
+
+    if (!name)       { toast('📝 Adını yazmayı unuttun!'); return; }
+    if (!setupGrade) { toast('🏫 Sınıfını seçmeyi unuttun!'); return; }
+    if (!setupNick)  { Setup.rollNick(); }
+
+    toast('⏳ Hesap oluşturuluyor...');
+
+    // ID collision check
+    const id = await generateUniqueId();
+
+    user = {
+      id,
+      name,
+      nickname:     setupNick,
+      avatar:       setupAvatar,
+      grade:        setupGrade,
+      classCode,
+      xp:           0,
+      streak:       0,
+      lastPlayDate: null,
+      totalLessons: 0,
+      createdAt:    Date.now(),
+      units:        defaultUnits()
+    };
+
+    saveLocal();
+    await syncUser();
+
+    document.getElementById('modal-code-val').textContent = id;
+    document.getElementById('modal-save-code').classList.add('active');
+  }
+};
+
+async function generateUniqueId() {
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const id = randId();
+    try {
+      const snap = await getDoc(doc(db, 'users', id));
+      if (!snap.exists()) return id;
+    } catch { return randId(); } // offline fallback
+  }
+  return randId();
+}
+
+function defaultUnits() {
+  return UNITS.map((_, i) => ({
+    stars: 0, bestAcc: 0, completed: false, unlocked: i < 3
+  }));
+}
+
+/* ─────────────────────────────────────────
+   STREAK
+───────────────────────────────────────── */
+function updateStreak() {
+  if (!user || !user.lastPlayDate) return;
+  const last = new Date(user.lastPlayDate);
+  const now  = new Date();
+  const diff = Math.floor((now - last) / 864e5);
+  if (diff > 1) { user.streak = 0; saveLocal(); }
+}
+
+function markPlayedToday() {
+  const today = new Date().toDateString();
+  if (user.lastPlayDate === today) return;
+  user.streak = (user.streak || 0) + 1;
+  user.lastPlayDate = today;
+  saveLocal();
+  if (user.streak >= 3) {
+    setTimeout(() => {
+      const bonus = user.streak >= 7 ? 10 : 5;
+      const el = document.createElement('div');
+      el.className = 'streak-toast';
+      el.innerHTML = `🔥 ${user.streak} Günlük Seri!<br><span style="font-size:14px;opacity:.8">+${bonus} Bonus XP kazandın!</span>`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }, 600);
+  }
+}
+
+/* ─────────────────────────────────────────
+   XP
+───────────────────────────────────────── */
+function gainXP(amt, x, y) {
+  const oldLvl = lvl(user.xp);
+  user.xp += amt;
+  if (x !== undefined) floatXP(`+${amt} XP`, x, y);
+  if (lvl(user.xp) > oldLvl) {
+    setTimeout(() => toast(`🎊 Seviye Atladın! Seviye ${lvl(user.xp)}: ${lvlName(lvl(user.xp))}!`), 500);
+  }
+}
+
+function floatXP(txt, x, y) {
+  const el = document.createElement('div');
+  el.className = 'xp-float';
+  el.textContent = txt;
+  el.style.left = x + 'px';
+  el.style.top  = y + 'px';
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 1050);
+}
+
+/* ─────────────────────────────────────────
+   UI MODULE
+───────────────────────────────────────── */
+window.UI = {
+  show(name) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById(`screen-${name}`).classList.add('active');
+  },
+
+  tab(name) {
+    ['home','progress','leaderboard'].forEach(t => {
+      document.getElementById(`nav-${t}`).classList.toggle('active', t === name);
+    });
+    UI.show(name);
+    if (name === 'home')        Home.render();
+    if (name === 'progress')    Progress.render();
+    if (name === 'leaderboard') Leaderboard.render();
+  },
+
+  goHome() {
+    document.getElementById('bot-nav').style.display = 'flex';
+    UI.tab('home');
+  }
+};
+
+/* ─────────────────────────────────────────
+   DAILY CONTENT
+───────────────────────────────────────── */
+async function loadDailyContent() {
+  // Daily Message
+  try {
+    const snap = await getDoc(doc(db, 'daily', 'message'));
+    if (snap.exists()) {
+      const d = snap.data();
+      const today = new Date().toDateString();
+      if (d.date === today) {
+        document.getElementById('daily-card-wrap').innerHTML = `
+          <div class="daily-card">
+            <div class="daily-card-lbl">✨ Günün Mesajı</div>
+            <div class="daily-card-txt">${esc(d.text)}</div>
+          </div>`;
+      }
+    }
+  } catch(e) { /* offline — skip */ }
+
+  // Mini Fact
+  try {
+    const today = new Date().toDateString();
+    const claimedKey = `cm_fact_${today}`;
+    factClaimed = localStorage.getItem(claimedKey) === '1';
+
+    // Pick fact of the day (deterministic by date)
+    const dateNum = new Date().getDate() + new Date().getMonth() * 31;
+    const factsSnap = await getDoc(doc(db, 'daily', 'fact'));
+    if (factsSnap.exists()) {
+      const f = factsSnap.data();
+      document.getElementById('fact-card-wrap').innerHTML = `
+        <div class="fact-card">
+          <div class="fact-em">💡</div>
+          <div class="fact-body">
+            <div class="fact-lbl">Bugünün Bilgisi</div>
+            <div class="fact-txt">${esc(f.text)}</div>
+          </div>
+          <button class="fact-btn ${factClaimed?'done':''}"
+                  id="fact-claim-btn"
+                  onclick="claimFact()"
+                  ${factClaimed?'disabled':''}>
+            ${factClaimed ? '✓ Alındı' : '👍 +2 XP'}
+          </button>
+        </div>`;
+    }
+  } catch(e) { /* offline — skip */ }
+}
+
+window.claimFact = () => {
+  if (factClaimed) return;
+  factClaimed = true;
+  const today = new Date().toDateString();
+  localStorage.setItem(`cm_fact_${today}`, '1');
+  gainXP(2);
+  saveLocal();
+  syncUser();
+  const btn = document.getElementById('fact-claim-btn');
+  if (btn) { btn.textContent = '✓ Alındı'; btn.classList.add('done'); btn.disabled = true; }
+  toast('💡 +2 XP kazandın!');
+};
+
+/* ─────────────────────────────────────────
+   HOME MODULE
+───────────────────────────────────────── */
+window.Home = {
+  render() {
+    if (!user) return;
+    const l = lvl(user.xp), p = xpPct(user.xp);
+    document.getElementById('h-avatar').textContent   = user.avatar;
+    document.getElementById('h-nickname').textContent = user.nickname;
+    document.getElementById('h-level').textContent    = `Seviye ${l} · ${lvlName(l)}`;
+    document.getElementById('h-streak').textContent   = user.streak || 0;
+    document.getElementById('h-xp-bar').style.width   = `${p}%`;
+    document.getElementById('h-xp-lbl').textContent   = `${user.xp} XP`;
+
+    document.getElementById('units-list').innerHTML = UNITS.map((u, i) => {
+      const ud  = user.units[i];
+      const bg  = ud.unlocked ? u.g : 'linear-gradient(135deg,#4B5563,#374151)';
+      const stars = [1,2,3].map(s => `<span class="uc-star">${s<=ud.stars?'⭐':'☆'}</span>`).join('');
+      return `
+        <div class="uc ${ud.unlocked?'unlocked':'locked'}"
+             style="background:${bg}"
+             onclick="${ud.unlocked ? `Lesson.start(${u.id})` : `UI.lockedMsg()`}">
+          <div class="uc-em">${u.emoji}</div>
+          <div class="uc-info">
+            <div class="uc-name">${u.name}</div>
+            <div class="uc-desc">${u.desc}</div>
+            <div class="uc-stars">${stars}</div>
+          </div>
+          <div class="uc-right">${ud.unlocked ? '' : '🔒'}</div>
+          ${ud.completed ? '<div class="uc-badge">✓ Tamam</div>' : ''}
+        </div>`;
+    }).join('');
+  }
+};
+
+UI.lockedMsg = () => toast('🔒 Önceki üniteyi tamamlayarak kilidi aç!');
+
+/* ─────────────────────────────────────────
+   LESSON MODULE
+───────────────────────────────────────── */
+window.Lesson = {
+
+  start(unitId) {
+    lastUnitId = unitId;
+    const unit = UNITS[unitId - 1];
+    lesson = {
+      unitId, unit,
+      qs:         genQuestions(unit),
+      idx:        0,
+      missed:     [],
+      nextMissAt: 3 + Math.floor(Math.random() * 2),
+      sessionXP:  0,
+      log:        [],
+      totalAns:   0,
+      fromMissed: false,
+      curQ:       null,
+      locked:     false,
+      t0:         Date.now()
+    };
+    document.getElementById('bot-nav').style.display = 'none';
+    UI.show('lesson');
+    renderDots();
+    nextQ();
+  },
+
+  pick(sel, btn) {
+    if (!lesson || lesson.locked) return;
+    lesson.locked = true;
+    lesson.totalAns++;
+
+    const q  = lesson.curQ;
+    const ok = sel === q.ans;
+    document.querySelectorAll('.ans-btn').forEach(b => b.disabled = true);
+
+    if (ok) {
+      btn.classList.add('a-ok');
+      let xp = XP_CORRECT;
+      if (lesson.fromMissed && q.timesWrong >= 2) xp = Math.floor(xp / 2);
+      xp += streakBonus();
+      lesson.sessionXP += xp;
+      if (!lesson.fromMissed) lesson.log.push('c');
+      const r = btn.getBoundingClientRect();
+      floatXP(`+${xp} XP`, r.left + r.width/2, r.top);
+      setFeedback(rnd(OK_ANSWERS), 'ok');
+      setTimeout(nextQ, 850);
+    } else {
+      btn.classList.add('a-err');
+      document.querySelectorAll('.ans-btn').forEach(b => {
+        if (parseInt(b.textContent) === q.ans) b.classList.add('a-show');
+      });
+      q.timesWrong = (q.timesWrong || 0) + 1;
+      if (q.timesWrong === 1) lesson.missed.push(q);
+      if (!lesson.fromMissed) lesson.log.push('w');
+      setFeedback(`${rnd(FB_ANSWERS)} Doğrusu: <strong>${q.ans}</strong> (${q.a} × ${q.b})`, 'err');
+      setTimeout(nextQ, 1500);
+    }
+    renderDots();
+  },
+
+  confirmClose() {
+    if (confirm('Dersi bırakmak istiyor musun?\nİlerleme kaydedilmeyecek.')) {
+      lesson = null;
+      document.getElementById('bot-nav').style.display = 'flex';
+      UI.tab('home');
+    }
+  },
+
+  replay() { if (lastUnitId) Lesson.start(lastUnitId); }
+};
+
+function genQuestions(unit) {
+  const qs = [];
+  for (const t of unit.tables)
+    for (let i = 1; i <= 10; i++)
+      qs.push({ a: t, b: i, ans: t*i, timesWrong: 0 });
+  shuffle(qs);
+  return qs.slice(0, Q_PER_LESSON);
+}
+
+function genWrongOpts(correct, n=3) {
+  const s = new Set(); let tries = 0;
+  while (s.size < n && tries < 200) {
+    tries++;
+    const off = Math.ceil(Math.random() * Math.max(8, correct * .5));
+    const w   = correct + (Math.random() < .5 ? off : -off);
+    if (w > 0 && w !== correct) s.add(w);
+  }
+  return [...s];
+}
+
+function nextQ() {
+  if (!lesson) return;
+  lesson.locked = false;
+
+  if (lesson.missed.length > 0 && lesson.totalAns >= lesson.nextMissAt) {
+    lesson.nextMissAt = lesson.totalAns + 3 + Math.floor(Math.random() * 2);
+    lesson.curQ       = lesson.missed.shift();
+    lesson.fromMissed = true;
+    showQ(); return;
+  }
+  if (lesson.idx < lesson.qs.length) {
+    lesson.curQ       = lesson.qs[lesson.idx++];
+    lesson.fromMissed = false;
+    showQ(); return;
+  }
+  if (lesson.missed.length > 0) {
+    lesson.curQ       = lesson.missed.shift();
+    lesson.fromMissed = true;
+    showQ(); return;
+  }
+  endLesson();
+}
+
+function showQ() {
+  const q = lesson.curQ;
+  document.getElementById('feedback').className = 'feedback';
+  document.getElementById('q-label').textContent = lesson.fromMissed ? '🔁 Tekrar Deneyelim!' : 'Hesapla!';
+  document.getElementById('q-a').textContent = q.a;
+  document.getElementById('q-b').textContent = q.b;
+
+  const opts = shuffle([q.ans, ...genWrongOpts(q.ans)]);
+  document.getElementById('ans-grid').innerHTML =
+    opts.map(o => `<button class="ans-btn" onclick="Lesson.pick(${o},this)">${o}</button>`).join('');
+  renderDots();
+}
+
+function setFeedback(html, type) {
+  const el = document.getElementById('feedback');
+  el.innerHTML = html;
+  el.className = `feedback ${type}`;
+}
+
+function renderDots() {
+  if (!lesson) return;
+  document.getElementById('prog-dots').innerHTML =
+    Array.from({length: Q_PER_LESSON}, (_, i) => {
+      let cls = 'pdot';
+      if      (i < lesson.log.length)        cls += ` ${lesson.log[i]==='c'?'c':'w'}`;
+      else if (i === lesson.log.length)       cls += ' cur';
+      return `<div class="${cls}"></div>`;
+    }).join('');
+  document.getElementById('l-xp-counter').textContent = `⭐ ${lesson.sessionXP}`;
+}
+
+/* ─────────────────────────────────────────
+   END LESSON
+───────────────────────────────────────── */
+function endLesson() {
+  const ls      = lesson;
+  const elapsed = Math.round((Date.now() - ls.t0) / 1000);
+  const correct = ls.log.filter(r => r === 'c').length;
+  const acc     = ls.log.length > 0 ? Math.round((correct / ls.log.length) * 100) : 0;
+  const stars   = acc >= 90 ? 3 : acc >= 70 ? 2 : acc >= 50 ? 1 : 0;
+
+  const ud = user.units[ls.unitId - 1];
+  if (stars > ud.stars) ud.stars = stars;
+  ud.bestAcc   = Math.max(ud.bestAcc || 0, acc);
+  if (acc >= 50) ud.completed = true;
+
+  gainXP(ls.sessionXP);
+  user.totalLessons = (user.totalLessons || 0) + 1;
+  markPlayedToday();
+  checkUnlocks();
+  saveLocal();
+  syncUser();
+
+  lesson = null;
+  showResult(ls.unit, stars, ls.sessionXP, acc, elapsed);
+}
+
+function checkUnlocks() {
+  for (let i = 3; i < UNITS.length; i++) {
+    if (user.units[i-1].stars >= 2 && !user.units[i].unlocked) {
+      user.units[i].unlocked = true;
+      setTimeout(() => toast(`🔓 Yeni ünite açıldı: ${UNITS[i].name}!`), 2200);
+    }
+  }
+}
+
+function showResult(unit, stars, xp, acc, sec) {
+  const titles = {3:'🏆 Mükemmel!', 2:'🌟 Çok İyi!', 1:'👍 Devam Et!', 0:'💪 Tekrar Dene!'};
+  document.getElementById('res-em').textContent    = unit.emoji;
+  document.getElementById('res-title').textContent = titles[stars];
+  document.getElementById('res-xp').textContent    = `+${xp} XP`;
+  document.getElementById('res-acc').textContent   = `${acc}%`;
+  document.getElementById('res-time').textContent  = `${sec}s`;
+
+  UI.show('result');
+  [1,2,3].forEach(i => document.getElementById(`rs-${i}`).classList.remove('lit'));
+  for (let i = 1; i <= stars; i++) {
+    setTimeout(() => document.getElementById(`rs-${i}`).classList.add('lit'), i * 420);
+  }
+}
+
+/* ─────────────────────────────────────────
+   PROGRESS MODULE
+───────────────────────────────────────── */
+window.Progress = {
+  render() {
+    if (!user) return;
+    const l = lvl(user.xp), p = xpPct(user.xp), xi = xpInLvl(user.xp);
+    const totalStars = user.units.reduce((s, u) => s + u.stars, 0);
+
+    document.getElementById('p-av').textContent       = user.avatar;
+    document.getElementById('p-nickname').textContent = user.nickname;
+    document.getElementById('p-realname').textContent = user.name;
+    document.getElementById('p-cls').textContent      = `${user.grade}. Sınıf`;
+    document.getElementById('p-code').textContent     = user.id;
+    document.getElementById('p-lvlnum').textContent   = l;
+    document.getElementById('p-lvlname').textContent  = lvlName(l);
+    document.getElementById('p-streak').textContent   = user.streak || 0;
+    document.getElementById('p-xp-bar').style.width   = `${p}%`;
+    document.getElementById('p-xp-txt').textContent   = `${xi} / ${XP_PER_LVL} XP`;
+    document.getElementById('p-total-xp').textContent = user.xp;
+    document.getElementById('p-lessons').textContent  = user.totalLessons || 0;
+    document.getElementById('p-stars').textContent    = totalStars;
+
+    document.getElementById('up-list').innerHTML = UNITS.map((u, i) => {
+      const ud = user.units[i];
+      const st = ud.unlocked
+        ? [1,2,3].map(s => `<span class="up-st">${s<=ud.stars?'⭐':'☆'}</span>`).join('')
+        : `<span style="color:rgba(255,255,255,.28);font-size:12px;">🔒 Kilitli</span>`;
+      return `
+        <div class="up-row">
+          <div class="up-em">${u.emoji}</div>
+          <div class="up-info">
+            <div class="up-n" style="${!ud.unlocked?'color:rgba(255,255,255,.3)':''}">${u.name}</div>
+            <div class="up-s">${st}</div>
+          </div>
+          ${ud.bestAcc > 0 ? `<div class="up-acc">${ud.bestAcc}%</div>` : ''}
+        </div>`;
+    }).join('');
+  }
+};
+
+/* ─────────────────────────────────────────
+   LEADERBOARD MODULE
+───────────────────────────────────────── */
+window.Leaderboard = {
+  async render() {
+    if (!user) return;
+    document.getElementById('lb-cls').textContent =
+      user.classCode ? `Sınıf: ${user.classCode}` : 'Sınıf kodun yok';
+
+    if (!user.classCode) {
+      lbHTML(`<div class="empty-state">
+        <div class="ei">🏫</div>
+        <div class="et">Sınıfa katılmadın</div>
+        <div class="ed">Öğretmeninden sınıf kodunu al,<br>Profil ekranında koduna dokun.</div>
+      </div>`);
+      return;
+    }
+
+    if (lbUnsub) lbUnsub();
+    try {
+      const q = query(
+        collection(db, `classes/${user.classCode}/members`),
+        orderBy('xp', 'desc'),
+        limit(30)
+      );
+      lbUnsub = onSnapshot(q, snap => {
+        const rows = [];
+        snap.forEach(d => rows.push({ id: d.id, ...d.data() }));
+        buildLB(rows);
+      });
+    } catch(e) {
+      lbHTML(`<div class="empty-state"><div class="ei">⚠️</div><div class="et">Yükleme hatası</div><div class="ed">${e.message}</div></div>`);
+    }
+  }
+};
+
+function lbHTML(html) { document.getElementById('lb-list').innerHTML = html; }
+
+function buildLB(members) {
+  if (!members.length) {
+    lbHTML(`<div class="empty-state"><div class="ei">🚀</div><div class="et">Sınıfında henüz kimse yok</div><div class="ed">İlk sen gir!</div></div>`);
+    return;
+  }
+  const html = members.map((m, i) => {
+    const rk = i + 1;
+    const medal = rk===1?'🥇': rk===2?'🥈': rk===3?'🥉': rk;
+    const rkCls = rk <= 3 ? `rk-${rk}` : '';
+    const isMeCls = m.id === user.id ? 'me' : '';
+    if (m.id === user.id)
+      document.getElementById('p-rank').textContent = `#${rk}`;
+    return `
+      <div class="lb-item ${rkCls} ${isMeCls}" style="animation-delay:${i*40}ms">
+        <div class="lb-rk">${medal}</div>
+        <div class="lb-av">${m.avatar || '🦁'}</div>
+        <div class="lb-inf">
+          <div class="lb-n">${esc(m.nickname || m.name || 'Anonim')}${m.id===user.id?' (Sen)':''}</div>
+          <div class="lb-g">${m.grade || '?'}. Sınıf · ${esc(m.name||'')}</div>
+        </div>
+        <div>
+          <div class="lb-xp-v">${m.xp || 0}</div>
+          <div class="lb-xp-l">XP</div>
+        </div>
+      </div>`;
+  }).join('');
+  lbHTML(html);
+}
+
+/* ─────────────────────────────────────────
+   TOAST
+───────────────────────────────────────── */
+function toast(msg, dur=3200) {
+  document.querySelectorAll('.toast').forEach(t => t.remove());
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'float-up .3s ease forwards';
+    setTimeout(() => el.remove(), 300);
+  }, dur);
+}
+window.toast = toast;
+
+/* ─────────────────────────────────────────
+   BOOT
+───────────────────────────────────────── */
+function buildStars() {
+  const wrap = document.getElementById('stars-bg');
+  for (let i = 0; i < 65; i++) {
+    const s  = document.createElement('div');
+    s.className = 'star';
+    const sz = (Math.random() * 2.4 + .6).toFixed(1);
+    s.style.cssText = `width:${sz}px;height:${sz}px;left:${Math.random()*100}%;top:${Math.random()*100}%;--d:${(2+Math.random()*4).toFixed(1)}s;--delay:${(-Math.random()*4).toFixed(1)}s`;
+    wrap.appendChild(s);
+  }
+}
+
+function buildAvatarGrid() {
+  document.getElementById('av-grid').innerHTML =
+    AVATARS.map((av, i) =>
+      `<button class="av-btn${i===0?' sel':''}" onclick="pickAvatar(this,'${av}')">${av}</button>`
+    ).join('');
+}
+
+window.pickAvatar = (btn, av) => {
+  document.querySelectorAll('.av-btn').forEach(b => b.classList.remove('sel'));
+  btn.classList.add('sel');
+  setupAvatar = av;
+};
+
+function setupGradeGrid() {
+  document.querySelectorAll('.grade-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('sel'));
+      btn.classList.add('sel');
+      setupGrade = btn.dataset.v;
+    });
+  });
+}
+
+function openApp() {
+  document.getElementById('bot-nav').style.display = 'flex';
+  loadDailyContent();
+  UI.tab('home');
+}
+
+// INIT
+buildStars();
+buildAvatarGrid();
+setupGradeGrid();
+Setup.rollNick();
+
+user = loadLocal();
+if (user) {
+  updateStreak();
+  openApp();
+} else {
+  UI.show('welcome');
+}
+
+</script>
+</body>
+</html>
